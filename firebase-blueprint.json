@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, Minecraft identity, and persistent UI theme preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "minecraftIgn": { "type": "string", "maxLength": 24 },
+        "minecraftEdition": { "type": "string", "enum": ["Java", "Bedrock"] },
+        "discordUsername": { "type": "string", "maxLength": 48 },
+        "themeAccent": { "type": "string", "enum": ["amber", "crimson", "emerald", "cobalt", "violet", "obsidian"] },
+        "reducedMotion": { "type": "boolean" },
+        "threeDQuality": { "type": "string", "enum": ["high", "balanced", "off"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "minecraftIgn", "minecraftEdition", "discordUsername", "themeAccent", "reducedMotion", "threeDQuality", "createdAt", "updatedAt"]
+    },
+    "RankItem": {
+      "title": "RankItem",
+      "description": "Canonical APEX SMP S1 rank definition with exact price, server perks, and kit contents.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 40 },
+        "order": { "type": "number" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "priceInr": { "type": "number" },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "accentHex": { "type": "string", "maxLength": 16 },
+        "kitCooldown": { "type": "string", "maxLength": 40 },
+        "perks": { "type": "array" },
+        "kitItems": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["id", "order", "name", "priceInr", "tagline", "accentHex", "kitCooldown", "perks", "kitItems", "updatedAt", "updatedBy"]
+    },
+    "ServerConfig": {
+      "title": "ServerConfig",
+      "description": "Publicly displayed server connection, Discord invite, and canonical UPI instructions.",
+      "type": "object",
+      "properties": {
+        "serverIp": { "type": "string", "maxLength": 120 },
+        "serverPort": { "type": "string", "maxLength": 16 },
+        "seasonLabel": { "type": "string", "maxLength": 40 },
+        "discordInvite": { "type": "string", "maxLength": 120 },
+        "upiId": { "type": "string", "maxLength": 80 },
+        "upiPayee": { "type": "string", "maxLength": 80 },
+        "paymentNotice": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["serverIp", "serverPort", "seasonLabel", "discordInvite", "upiId", "upiPayee", "paymentNotice", "updatedAt", "updatedBy"]
+    },
+    "RankOrder": {
+      "title": "RankOrder",
+      "description": "Player-submitted UPI payment verification request for a rank purchase.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "minecraftIgn": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "minecraftEdition": { "type": "string", "enum": ["Java", "Bedrock"] },
+        "discordUsername": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "rankId": { "type": "string", "maxLength": 40 },
+        "rankName": { "type": "string", "maxLength": 40 },
+        "amountInr": { "type": "number" },
+        "upiIdUsed": { "type": "string", "maxLength": 80 },
+        "utrNumber": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "playerNote": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "reviewedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "userEmail", "minecraftIgn", "minecraftEdition", "discordUsername", "rankId", "rankName", "amountInr", "upiIdUsed", "utrNumber", "playerNote", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable append-only audit trail for administrative actions.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorEmail", "action", "targetId", "summary", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicitly authorized administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player profiles and persistent personal theme settings."
+    },
+    "/ranks/{rankId}": {
+      "schema": { "$ref": "#/entities/RankItem" },
+      "description": "Canonical 7 rank definitions for APEX SMP S1."
+    },
+    "/serverConfig/{configId}": {
+      "schema": { "$ref": "#/entities/ServerConfig" },
+      "description": "Server IP, Discord invite, and UPI payment instructions."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/RankOrder" },
+      "description": "Manual UPI verification rank orders."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Append-only administrative action log."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin user documents."
+    }
+  }
+}

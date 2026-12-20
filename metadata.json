@@ -1,0 +1,6 @@
+{
+  "name": "APEX SMP S1 — Official Rank Store & Community",
+  "description": "Official Season 1 rank store, kit catalog, player dashboard, UPI checkout, and community hub for APEX SMP S1.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

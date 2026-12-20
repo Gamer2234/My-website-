@@ -1,0 +1,286 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & validation helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'shailendrak9089@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'minecraftIgn', 'minecraftEdition',
+          'discordUsername', 'themeAccent', 'reducedMotion', 'threeDQuality',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'minecraftIgn', 'minecraftEdition',
+          'discordUsername', 'themeAccent', 'reducedMotion', 'threeDQuality',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.minecraftIgn is string && data.minecraftIgn.size() <= 24
+        && data.minecraftEdition in ['Java', 'Bedrock']
+        && data.discordUsername is string && data.discordUsername.size() <= 48
+        && data.themeAccent in ['amber', 'crimson', 'emerald', 'cobalt', 'violet', 'obsidian']
+        && data.reducedMotion is bool
+        && data.threeDQuality in ['high', 'balanced', 'off']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRankItem(data, rankId) {
+      return data.keys().hasAll([
+          'id', 'order', 'name', 'priceInr', 'tagline', 'accentHex',
+          'kitCooldown', 'perks', 'kitItems', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'order', 'name', 'priceInr', 'tagline', 'accentHex',
+          'kitCooldown', 'perks', 'kitItems', 'updatedAt', 'updatedBy'
+        ])
+        && data.id is string && data.id == rankId && data.id.size() <= 40
+        && data.order is number && data.order >= 1 && data.order <= 50
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 40
+        && data.priceInr is number && data.priceInr >= 1 && data.priceInr <= 100000
+        && data.tagline is string && data.tagline.size() <= 140
+        && data.accentHex is string && data.accentHex.size() <= 16
+        && data.kitCooldown is string && data.kitCooldown.size() <= 40
+        && data.perks is list && data.perks.size() > 0 && data.perks.size() <= 20 && data.perks[0] is string
+        && data.kitItems is list && data.kitItems.size() > 0 && data.kitItems.size() <= 25 && data.kitItems[0] is string
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() <= 160;
+    }
+
+    function isValidServerConfig(data) {
+      return data.keys().hasAll([
+          'serverIp', 'serverPort', 'seasonLabel', 'discordInvite',
+          'upiId', 'upiPayee', 'paymentNotice', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'serverIp', 'serverPort', 'seasonLabel', 'discordInvite',
+          'upiId', 'upiPayee', 'paymentNotice', 'updatedAt', 'updatedBy'
+        ])
+        && data.serverIp is string && data.serverIp.size() <= 120
+        && data.serverPort is string && data.serverPort.size() <= 16
+        && data.seasonLabel is string && data.seasonLabel.size() <= 40
+        && data.discordInvite is string && data.discordInvite.size() <= 120
+        && data.upiId is string && data.upiId.size() <= 80
+        && data.upiPayee is string && data.upiPayee.size() <= 80
+        && data.paymentNotice is string && data.paymentNotice.size() <= 500
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() <= 160;
+    }
+
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+          'orderId', 'userId', 'userEmail', 'minecraftIgn', 'minecraftEdition',
+          'discordUsername', 'rankId', 'rankName', 'amountInr', 'upiIdUsed',
+          'utrNumber', 'playerNote', 'status', 'adminNote', 'reviewedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'userId', 'userEmail', 'minecraftIgn', 'minecraftEdition',
+          'discordUsername', 'rankId', 'rankName', 'amountInr', 'upiIdUsed',
+          'utrNumber', 'playerNote', 'status', 'adminNote', 'reviewedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.orderId is string && data.orderId == orderId && data.orderId.size() <= 64
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160
+        && data.minecraftIgn is string && data.minecraftIgn.size() >= 2 && data.minecraftIgn.size() <= 24
+        && data.minecraftEdition in ['Java', 'Bedrock']
+        && data.discordUsername is string && data.discordUsername.size() >= 2 && data.discordUsername.size() <= 48
+        && data.rankId is string && data.rankId.size() >= 1 && data.rankId.size() <= 40
+        && data.rankName is string && data.rankName.size() >= 1 && data.rankName.size() <= 40
+        && data.amountInr is number && data.amountInr >= 1 && data.amountInr <= 100000
+        && data.upiIdUsed is string && data.upiIdUsed.size() >= 3 && data.upiIdUsed.size() <= 80
+        && data.utrNumber is string && data.utrNumber.size() >= 6 && data.utrNumber.size() <= 40
+        && data.playerNote is string && data.playerNote.size() <= 240
+        && data.status in ['pending_verification', 'verified', 'rejected']
+        && data.adminNote is string && data.adminNote.size() <= 240
+        && data.reviewedBy is string && data.reviewedBy.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data, logId) {
+      return data.keys().hasAll([
+          'logId', 'actorUid', 'actorEmail', 'action', 'targetId', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'logId', 'actorUid', 'actorEmail', 'action', 'targetId', 'summary', 'createdAt'
+        ])
+        && data.logId is string && data.logId == logId && data.logId.size() <= 64
+        && data.actorUid is string && data.actorUid == request.auth.uid && data.actorUid.size() <= 128
+        && data.actorEmail is string && data.actorEmail.size() <= 160
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 80
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedAt'])
+        && data.uid is string && data.uid == adminId && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.grantedAt is timestamp;
+    }
+
+    // /users/{userId} - strictly owner or admin (PII isolated)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'minecraftIgn', 'minecraftEdition',
+              'discordUsername', 'themeAccent', 'reducedMotion',
+              'threeDQuality', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // /ranks/{rankId} - public storefront read, strictly admin write
+    match /ranks/{rankId} {
+      allow get: if isValidId(rankId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(rankId)
+        && isValidRankItem(incoming(), rankId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(rankId)
+        && isValidRankItem(incoming(), rankId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'name', 'priceInr', 'tagline', 'accentHex',
+          'kitCooldown', 'perks', 'kitItems', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // /serverConfig/{configId} - public read, strictly admin write
+    match /serverConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && isValidServerConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && isValidServerConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'serverIp', 'serverPort', 'seasonLabel', 'discordInvite',
+          'upiId', 'upiPayee', 'paymentNotice', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // /orders/{orderId} - owner read/create pending, admin review/update
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending_verification'
+        && incoming().adminNote == ''
+        && incoming().reviewedBy == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().orderId == existing().orderId
+        && incoming().userId == existing().userId
+        && incoming().rankId == existing().rankId
+        && incoming().amountInr == existing().amountInr
+        && incoming().utrNumber == existing().utrNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNote', 'reviewedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // /auditLogs/{logId} - strictly admin read + append-only create
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && isValidAuditLog(incoming(), logId)
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // /admins/{adminId} - strictly admin managed
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create, update: if isBootstrappedAdmin()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming(), adminId)
+        && incoming().grantedAt == request.time;
+      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+  }
+}

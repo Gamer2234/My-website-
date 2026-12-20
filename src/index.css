@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent-primary: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-contrast: #0b0d10;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(245, 158, 11, 0.36);
+}
+
+[data-theme="amber"] {
+  --accent-primary: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-contrast: #0b0d10;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(245, 158, 11, 0.38);
+}
+
+[data-theme="crimson"] {
+  --accent-primary: #ef4444;
+  --accent-hover: #dc2626;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(239, 68, 68, 0.14);
+  --accent-border: rgba(239, 68, 68, 0.38);
+}
+
+[data-theme="emerald"] {
+  --accent-primary: #10b981;
+  --accent-hover: #059669;
+  --accent-contrast: #061812;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-border: rgba(16, 185, 129, 0.38);
+}
+
+[data-theme="cobalt"] {
+  --accent-primary: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-border: rgba(59, 130, 246, 0.4);
+}
+
+[data-theme="violet"] {
+  --accent-primary: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(139, 92, 246, 0.15);
+  --accent-border: rgba(139, 92, 246, 0.4);
+}
+
+[data-theme="obsidian"] {
+  --accent-primary: #e2e8f0;
+  --accent-hover: #cbd5e1;
+  --accent-contrast: #0b0d10;
+  --accent-soft: rgba(226, 232, 240, 0.12);
+  --accent-border: rgba(226, 232, 240, 0.34);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
